@@ -27,8 +27,8 @@ export function DtfNav() {
     <header className={solid ? "nav scrolled" : "nav"}>
       <div className="nav-in">
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
-          <span className="n">DT Finance</span>
-          <span className="s">Estruturação &amp; Inteligência</span>
+          <img src="/logo-dt-mark-light.png" alt="DT Finance" className="brand-mark" draggable={false} />
+          <span className="brand-fin">Finance</span>
         </a>
 
         <nav className="nav-links" aria-label="Seções da página">
