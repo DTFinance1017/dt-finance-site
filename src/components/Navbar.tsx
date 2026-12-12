@@ -44,7 +44,6 @@ export function Navbar() {
   // dark = barra sobre fundo escuro (navy) → texto claro; senão (hero claro) → texto petróleo
   const dark = scrolled || !isHome || mobileOpen;
   const cMain    = dark ? "#FFFFFF"                : PETROL;
-  const cSub     = dark ? "rgba(199,210,226,0.5)"  : "rgba(27,65,88,0.5)";
   const cLink    = dark ? "rgba(199,210,226,0.65)" : "rgba(27,65,88,0.7)";
   const cLinkH   = dark ? "#FFFFFF"                : PETROL;
 
@@ -63,27 +62,23 @@ export function Navbar() {
         <div className="max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-16">
           <div className="flex items-center justify-between h-[68px] lg:h-[76px]">
 
-            {/* Logo */}
+            {/* Logo — marca DT + FINANCE abaixo */}
             <div
-              className="flex items-center gap-3 cursor-pointer flex-shrink-0"
+              className="flex flex-col items-center leading-none cursor-pointer flex-shrink-0 select-none"
               onClick={() => navTo("/")}
             >
               <img
-                src="/logo-dt-v2.png"
+                src={dark ? "/logo-dt-mark-light.png" : "/logo-dt-mark.png"}
                 alt="DT Finance"
-                className="h-9 w-auto object-contain"
+                className="h-7 sm:h-8 w-auto object-contain"
+                draggable={false}
               />
-              <div className="block">
-                <span
-                  style={{ fontFamily: "'Playfair Display', serif", color: cMain }}
-                  className="font-semibold text-sm sm:text-base tracking-tight whitespace-nowrap"
-                >
-                  DT Finance
-                </span>
-                <div className="text-[9px] sm:text-[10px] tracking-widest uppercase whitespace-nowrap" style={{ color: cSub }}>
-                  Estruturação & Inteligência
-                </div>
-              </div>
+              <span
+                style={{ color: cMain, letterSpacing: "0.36em", paddingLeft: "0.36em" }}
+                className="mt-[5px] text-[10px] sm:text-[11px] font-semibold uppercase whitespace-nowrap"
+              >
+                Finance
+              </span>
             </div>
 
             {/* Desktop links */}
