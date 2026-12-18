@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { X, FileText, ArrowLeft, MessageCircle } from "lucide-react";
 import type { ModalSource } from "@/context/ModalContext";
 import { lerOrigem } from "@/utils/origem";
+import { evento } from "@/utils/analytics";
 
 interface Props {
   open: boolean;
@@ -123,6 +124,7 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
     // Aberto dentro do gesto do usuário para evitar bloqueio de pop-up.
     window.open(url, "_blank", "noopener,noreferrer");
     registrarLead();
+    evento("generate_lead", { formulario: source, faturamento });
     setWaUrl(url);
     setEnviado(true);
   };

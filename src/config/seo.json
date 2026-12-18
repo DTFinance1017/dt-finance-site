@@ -1,0 +1,42 @@
+{
+  "siteUrl": "https://www.dtfinance.com.br",
+  "ga4Id": "",
+  "paginas": [
+    {
+      "rota": "/",
+      "titulo": "DT Finance — Gestão, Inteligência e Tecnologia | Sorocaba, SP",
+      "descricao": "Muito mais que uma consultoria financeira: metodologia consultiva, inteligência financeira e plataformas próprias com CFO embarcado. Estruturação, governança, Banking & Crédito e software sob medida. Sorocaba, SP — atende todo o Brasil.",
+      "prioridade": "1.0"
+    },
+    {
+      "rota": "/solucoes",
+      "titulo": "Soluções de consultoria financeira para empresas | DT Finance",
+      "descricao": "DRE gerencial, fluxo de caixa, indicadores, CFO as a Service, crédito estruturado e governança. Conheça as soluções da DT Finance e os segmentos que atendemos.",
+      "prioridade": "0.9"
+    },
+    {
+      "rota": "/metodologia",
+      "titulo": "Metodologia DT: do diagnóstico ao acompanhamento mensal | DT Finance",
+      "descricao": "Como a DT Finance trabalha: diagnóstico estruturado, organização dos números, fechamento gerencial mensal e reunião executiva com os sócios, com método e presença real.",
+      "prioridade": "0.8"
+    },
+    {
+      "rota": "/nosso-foco",
+      "titulo": "Gestão financeira para pequenas e médias empresas | DT Finance",
+      "descricao": "Para quem a DT Finance trabalha e o que muda na prática: clareza de resultado, caixa previsível e decisões com base em números, não em intuição.",
+      "prioridade": "0.8"
+    },
+    {
+      "rota": "/sobre",
+      "titulo": "Sobre a DT Finance: quem somos e como trabalhamos",
+      "descricao": "Conheça a DT Finance, consultoria de gestão e inteligência financeira de Sorocaba, SP: nossos pilares, os sócios e o que nos diferencia.",
+      "prioridade": "0.7"
+    },
+    {
+      "rota": "/plataforma",
+      "titulo": "Plataforma DT Finance: o portal onde dados viram decisões",
+      "descricao": "O cliente envia os documentos financeiros, a equipe organiza e estrutura os dados e a DT Finance entrega DRE, indicadores e análise estratégica em um só portal.",
+      "prioridade": "0.7"
+    }
+  ]
+}

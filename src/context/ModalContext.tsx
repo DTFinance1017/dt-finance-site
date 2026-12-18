@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import { ContatoModal } from "@/components/ContatoModal";
+import { evento } from "@/utils/analytics";
 
 export type ModalSource = "diagnostico" | "checklist";
 
@@ -15,7 +16,7 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ModalContext.Provider
-      value={{ openModal: (src: ModalSource = "diagnostico") => { setSource(src); setOpen(true); } }}
+      value={{ openModal: (src: ModalSource = "diagnostico") => { setSource(src); setOpen(true); evento("abrir_formulario", { formulario: src }); } }}
     >
       {children}
       <ContatoModal open={open} source={source} onClose={() => setOpen(false)} />

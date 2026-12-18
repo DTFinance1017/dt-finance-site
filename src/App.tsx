@@ -4,6 +4,8 @@ import Home from "@/pages/Home";
 import { isAuthenticated, isInterno } from "./utils/auth";
 import { ModalProvider } from "@/context/ModalContext";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
+import { Seo } from "@/components/Seo";
+import { AvisoCookies } from "@/components/AvisoCookies";
 
 // A home vai no arquivo principal; as demais páginas são baixadas só quando
 // abertas. Assim quem chega pela home não carrega o código das áreas de
@@ -86,6 +88,8 @@ function App() {
           <Router />
         </Suspense>
         <WhatsAppFloat />
+        <Seo />
+        <AvisoCookies />
       </ModalProvider>
     </WouterRouter>
   );
