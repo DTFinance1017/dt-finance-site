@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, FileText, ArrowLeft, MessageCircle } from "lucide-react";
 import type { ModalSource } from "@/context/ModalContext";
+import { lerOrigem } from "@/utils/origem";
 
 interface Props {
   open: boolean;
@@ -99,14 +100,15 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
     setWaUrl("");
   };
 
-  // Registra o lead no servidor (Supabase, se configurado) em segundo plano,
-  // sem bloquear o fluxo nem exibir erro — o WhatsApp é o canal principal.
+  // Registra o lead no servidor (e-mail e Supabase, se configurados) em segundo
+  // plano, com a origem do visitante, sem bloquear o fluxo nem exibir erro —
+  // o WhatsApp segue como canal principal.
   const registrarLead = () => {
     try {
       fetch("/api/contato", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, faturamento, dor, source }),
+        body: JSON.stringify({ ...form, faturamento, dor, source, origem: lerOrigem() }),
         keepalive: true,
       }).catch(() => {});
     } catch {
@@ -135,17 +137,28 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") handleClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   if (!open) return null;
 
   const step1Valid = faturamento !== "" && dor !== "";
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[1000] flex items-center justify-center p-4"
       style={{ background: "rgba(27,65,88,0.45)", backdropFilter: "blur(6px)" }}
       onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={isChecklist ? "Receber a lista de documentos" : "Agendar diagnóstico"}
         className="relative w-full flex flex-col"
         style={{
           maxWidth: 460,
@@ -167,6 +180,8 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
 
         {/* Close */}
         <button
+          type="button"
+          aria-label="Fechar"
           onClick={handleClose}
           className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center rounded-full transition-colors"
           style={{ background: "rgba(27,65,88,0.10)" }}
@@ -226,20 +241,20 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
             </div>
             <div className="overflow-y-auto px-8 py-6 space-y-4 flex-1">
               <div>
-                <label className={labelClass}>Nome completo *</label>
-                <input required className={inputClass} placeholder="Seu nome" value={form.nome} onChange={(e) => set("nome", e.target.value)} />
+                <label htmlFor="contato-nome" className={labelClass}>Nome completo *</label>
+                <input required className={inputClass} id="contato-nome" name="nome" autoComplete="name" placeholder="Seu nome" value={form.nome} onChange={(e) => set("nome", e.target.value)} />
               </div>
               <div>
-                <label className={labelClass}>Seu melhor e-mail *</label>
-                <input required type="email" className={inputClass} placeholder="nome@empresa.com.br" value={form.email} onChange={(e) => set("email", e.target.value)} />
+                <label htmlFor="contato-email" className={labelClass}>Seu melhor e-mail *</label>
+                <input required type="email" className={inputClass} id="contato-email" name="email" autoComplete="email" inputMode="email" placeholder="nome@empresa.com.br" value={form.email} onChange={(e) => set("email", e.target.value)} />
               </div>
               <div>
-                <label className={labelClass}>WhatsApp (com DDD) *</label>
-                <input required className={inputClass} placeholder="(11) 99999-9999" value={form.whatsapp} onChange={(e) => set("whatsapp", formatPhone(e.target.value))} />
+                <label htmlFor="contato-whatsapp" className={labelClass}>WhatsApp (com DDD) *</label>
+                <input required className={inputClass} id="contato-whatsapp" name="whatsapp" type="tel" autoComplete="tel" inputMode="tel" placeholder="(11) 99999-9999" value={form.whatsapp} onChange={(e) => set("whatsapp", formatPhone(e.target.value))} />
               </div>
               <div>
-                <label className={labelClass}>Nome da empresa *</label>
-                <input required className={inputClass} placeholder="Razão social ou nome fantasia" value={form.empresa} onChange={(e) => set("empresa", e.target.value)} />
+                <label htmlFor="contato-empresa" className={labelClass}>Nome da empresa *</label>
+                <input required className={inputClass} id="contato-empresa" name="empresa" autoComplete="organization" placeholder="Razão social ou nome fantasia" value={form.empresa} onChange={(e) => set("empresa", e.target.value)} />
               </div>
             </div>
             <div className="px-8 pb-8 pt-4 flex-shrink-0" style={{ borderTop: "1px solid rgba(27,65,88,0.10)" }}>
@@ -247,6 +262,9 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
                 <MessageCircle size={16} /> RECEBER PELO WHATSAPP
               </button>
               <p className="mt-3 text-center text-xs" style={{ color: "rgba(27,65,88,0.25)" }}>Sem compromisso</p>
+              <p className="mt-2 text-center text-[11px] leading-relaxed" style={{ color: "rgba(27,65,88,0.60)" }}>
+                Usamos estes dados apenas para retornar o seu contato.
+              </p>
             </div>
           </form>
         )}
@@ -346,7 +364,7 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
                 <ArrowLeft size={14} /> Voltar
               </button>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium mb-4" style={{ borderColor: "rgba(181,137,26,0.25)", background: "rgba(181,137,26,0.08)", color: "#B5891A" }}>
-                DIAGNÓSTICO GRATUITO
+                AGENDAR DIAGNÓSTICO
               </div>
               <h2 style={{ fontFamily: "'Playfair Display', serif" }} className="text-2xl font-bold text-[#1B4158] mb-1">
                 Fale com um especialista.
@@ -358,20 +376,20 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
 
             <div className="overflow-y-auto px-8 py-5 space-y-4 flex-1">
               <div>
-                <label className={labelClass}>Nome completo *</label>
-                <input required className={inputClass} placeholder="Seu nome" value={form.nome} onChange={(e) => set("nome", e.target.value)} />
+                <label htmlFor="contato-nome" className={labelClass}>Nome completo *</label>
+                <input required className={inputClass} id="contato-nome" name="nome" autoComplete="name" placeholder="Seu nome" value={form.nome} onChange={(e) => set("nome", e.target.value)} />
               </div>
               <div>
-                <label className={labelClass}>WhatsApp (com DDD) *</label>
-                <input required className={inputClass} placeholder="(11) 99999-9999" value={form.whatsapp} onChange={(e) => set("whatsapp", formatPhone(e.target.value))} />
+                <label htmlFor="contato-whatsapp" className={labelClass}>WhatsApp (com DDD) *</label>
+                <input required className={inputClass} id="contato-whatsapp" name="whatsapp" type="tel" autoComplete="tel" inputMode="tel" placeholder="(11) 99999-9999" value={form.whatsapp} onChange={(e) => set("whatsapp", formatPhone(e.target.value))} />
               </div>
               <div>
-                <label className={labelClass}>Seu melhor e-mail *</label>
-                <input required type="email" className={inputClass} placeholder="nome@empresa.com.br" value={form.email} onChange={(e) => set("email", e.target.value)} />
+                <label htmlFor="contato-email" className={labelClass}>Seu melhor e-mail *</label>
+                <input required type="email" className={inputClass} id="contato-email" name="email" autoComplete="email" inputMode="email" placeholder="nome@empresa.com.br" value={form.email} onChange={(e) => set("email", e.target.value)} />
               </div>
               <div>
-                <label className={labelClass}>Nome da empresa *</label>
-                <input required className={inputClass} placeholder="Razão social ou nome fantasia" value={form.empresa} onChange={(e) => set("empresa", e.target.value)} />
+                <label htmlFor="contato-empresa" className={labelClass}>Nome da empresa *</label>
+                <input required className={inputClass} id="contato-empresa" name="empresa" autoComplete="organization" placeholder="Razão social ou nome fantasia" value={form.empresa} onChange={(e) => set("empresa", e.target.value)} />
               </div>
             </div>
 
@@ -384,6 +402,9 @@ export function ContatoModal({ open, onClose, source = "diagnostico" }: Props) {
                 <MessageCircle size={16} /> ENVIAR PELO WHATSAPP
               </button>
               <p className="mt-3 text-center text-xs" style={{ color: "rgba(27,65,88,0.30)" }}>Sem compromisso · resposta rápida</p>
+              <p className="mt-2 text-center text-[11px] leading-relaxed" style={{ color: "rgba(27,65,88,0.60)" }}>
+                Usamos estes dados apenas para retornar o seu contato.
+              </p>
             </div>
           </form>
         )}

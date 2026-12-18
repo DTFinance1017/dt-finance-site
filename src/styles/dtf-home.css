@@ -353,6 +353,11 @@ body:has(.dtf) {
   color: rgba(255, 255, 255, .6); font-size: 15.5px; line-height: 1.7; padding: 0 26px;
 }
 .dtf .cta .btn { position: relative; margin-top: 34px; }
+.dtf .cta .cta-alt { margin-top: 16px; font-size: 13px; }
+.dtf .cta .cta-alt a {
+  color: var(--dtf-gold-bright); text-decoration: underline; text-underline-offset: 3px;
+}
+.dtf .cta .cta-alt a:hover { color: #fff; }
 
 /* ── FOOTER ─────────────────────────────────────────────────── */
 .dtf footer { background: #060b14; color: #fff; padding: 64px 0 34px; }

@@ -1,8 +1,10 @@
+import type { MouseEvent } from "react";
 import { DtfNav } from "./DtfNav";
 import { useReveal } from "@/hooks/useReveal";
+import { useModal } from "@/context/ModalContext";
 import "@/styles/dtf-home.css";
 
-/** Fluxo real de contato do site — o mesmo do botão flutuante e das outras páginas. */
+/** WhatsApp direto — opção secundária; o botão principal abre o formulário de contato. */
 const WA_URL = "https://wa.me/5511969771585";
 const WA_PROJETO =
   "https://wa.me/5511969771585?text=" +
@@ -125,6 +127,14 @@ const PLATAFORMAS = [
 
 export function DtfHome() {
   const ref = useReveal<HTMLDivElement>();
+  const { openModal } = useModal();
+
+  // Abre o formulário de diagnóstico (o mesmo das outras páginas), que registra
+  // o lead antes de levar ao WhatsApp. Sem JavaScript, o link rola até #contato.
+  const abrirDiagnostico = (e: MouseEvent) => {
+    e.preventDefault();
+    openModal("diagnostico");
+  };
 
   return (
     <div className="dtf" ref={ref}>
@@ -150,7 +160,7 @@ export function DtfHome() {
             relatórios, mas o sistema inteiro funcionando.
           </p>
           <div className="hero-cta">
-            <a href="#contato" className="btn btn-gold">
+            <a href="#contato" className="btn btn-gold" onClick={abrirDiagnostico}>
               Agendar diagnóstico <span className="arrow">→</span>
             </a>
             <a href="#plataformas" className="btn btn-line">
@@ -446,9 +456,15 @@ export function DtfHome() {
           controle. Comece por um diagnóstico estruturado, creditável no contrato se avançar em até
           30 dias.
         </p>
-        <a href={WA_URL} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
+        <button type="button" className="btn btn-gold" onClick={abrirDiagnostico}>
           Agendar diagnóstico <span className="arrow">→</span>
-        </a>
+        </button>
+        <p className="cta-alt">
+          ou{" "}
+          <a href={WA_URL} target="_blank" rel="noopener noreferrer">
+            fale agora pelo WhatsApp
+          </a>
+        </p>
       </section>
 
       {/* ── FOOTER ───────────────────────────────────────────── */}
@@ -477,8 +493,13 @@ export function DtfHome() {
               <ul>
                 <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
                 <li>
-                  <a href={WA_URL} target="_blank" rel="noopener noreferrer">
+                  <a href="#contato" onClick={abrirDiagnostico}>
                     Agendar diagnóstico
+                  </a>
+                </li>
+                <li>
+                  <a href={WA_URL} target="_blank" rel="noopener noreferrer">
+                    WhatsApp
                   </a>
                 </li>
                 <li><span>Sorocaba, SP — atende todo o Brasil</span></li>

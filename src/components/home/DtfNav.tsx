@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Menu, X } from "lucide-react";
+import { useModal } from "@/context/ModalContext";
 
 const LINKS = [
   { href: "#ecossistema", label: "Ecossistema" },
@@ -12,6 +13,14 @@ const LINKS = [
 export function DtfNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { openModal } = useModal();
+
+  // Abre o formulário de diagnóstico; sem JavaScript, o link rola até #contato.
+  const abrirDiagnostico = (e: MouseEvent) => {
+    e.preventDefault();
+    setOpen(false);
+    openModal("diagnostico");
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -37,7 +46,7 @@ export function DtfNav() {
           ))}
         </nav>
 
-        <a href="#contato" className="nav-cta">Agendar diagnóstico</a>
+        <a href="#contato" className="nav-cta" onClick={abrirDiagnostico}>Agendar diagnóstico</a>
 
         <button
           type="button"
@@ -59,7 +68,7 @@ export function DtfNav() {
                 {l.label}
               </a>
             ))}
-            <a href="#contato" className="btn btn-gold" onClick={() => setOpen(false)}>
+            <a href="#contato" className="btn btn-gold" onClick={abrirDiagnostico}>
               Agendar diagnóstico <span className="arrow">→</span>
             </a>
           </div>
