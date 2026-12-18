@@ -1,4 +1,4 @@
-﻿import { useModal } from "@/context/ModalContext";
+import { useModal } from "@/context/ModalContext";
 import { FadeIn } from "./FadeIn";
 
 interface Props {
@@ -37,10 +37,10 @@ export function ContextualCTA({ title, subtitle }: Props) {
           onClick={() => openModal()}
           className="btn-gold px-10 py-4 rounded-xl text-sm font-bold tracking-wide"
         >
-          Agendar diagnóstico gratuito →
+          Agendar diagnóstico →
         </button>
 
-        <p className="mt-4 text-xs text-[#1B4158]/27">Sem compromisso · Diagnóstico gratuito</p>
+        <p className="mt-4 text-xs text-[#1B4158]/27">Sem compromisso</p>
       </FadeIn>
     </section>
   );

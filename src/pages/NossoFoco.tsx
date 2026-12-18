@@ -1,4 +1,4 @@
-﻿import { Navbar } from "@/components/Navbar";
+import { Navbar } from "@/components/Navbar";
 import { Foco } from "@/components/Foco";
 import { GanhosPraticos } from "@/components/GanhosPraticos";
 import { CasoIlustrativo } from "@/components/CasoIlustrativo";
@@ -15,7 +15,7 @@ export default function NossoFoco() {
         <CasoIlustrativo />
         <ContextualCTA
           title="Sua empresa está no nosso foco. Vamos conversar?"
-          subtitle="Agende um diagnóstico gratuito e veja como podemos transformar sua gestão financeira."
+          subtitle="Agende um diagnóstico e veja como podemos transformar sua gestão financeira."
         />
         <Footer />
       </div>
