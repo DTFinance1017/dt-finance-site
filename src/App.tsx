@@ -1,25 +1,49 @@
+import { lazy, Suspense, type ComponentType } from "react";
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import Home from "@/pages/Home";
-import Platform from "@/pages/Platform";
-import Dashboard from "@/pages/Dashboard";
-import Interno from "@/pages/Interno";
-import Login from "@/pages/Login";
-import NotFound from "@/pages/not-found";
-import NossoFoco from "@/pages/NossoFoco";
-import Solucoes from "@/pages/Solucoes";
-import Metodologia from "@/pages/Metodologia";
-import Sobre from "@/pages/Sobre";
 import { isAuthenticated, isInterno } from "./utils/auth";
 import { ModalProvider } from "@/context/ModalContext";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 
-function ProtectedClientRoute({ component: Component }: { component: () => JSX.Element }) {
+// A home vai no arquivo principal; as demais páginas são baixadas só quando
+// abertas. Assim quem chega pela home não carrega o código das áreas de
+// demonstração (gráficos, geração de PDF e de planilha).
+// Se o arquivo de uma página não existir mais (site republicado com a aba
+// aberta), recarrega uma vez para pegar a versão nova.
+function pagina<T extends ComponentType<any>>(importar: () => Promise<{ default: T }>) {
+  return lazy(() =>
+    importar().then(
+      (m) => {
+        sessionStorage.removeItem("dtf_recarregou");
+        return m;
+      },
+      (erro) => {
+        if (sessionStorage.getItem("dtf_recarregou")) throw erro;
+        sessionStorage.setItem("dtf_recarregou", "1");
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      },
+    ),
+  );
+}
+
+const Platform = pagina(() => import("@/pages/Platform"));
+const Dashboard = pagina(() => import("@/pages/Dashboard"));
+const Interno = pagina(() => import("@/pages/Interno"));
+const Login = pagina(() => import("@/pages/Login"));
+const NotFound = pagina(() => import("@/pages/not-found"));
+const NossoFoco = pagina(() => import("@/pages/NossoFoco"));
+const Solucoes = pagina(() => import("@/pages/Solucoes"));
+const Metodologia = pagina(() => import("@/pages/Metodologia"));
+const Sobre = pagina(() => import("@/pages/Sobre"));
+
+function ProtectedClientRoute({ component: Component }: { component: ComponentType }) {
   if (!isAuthenticated()) return <Redirect to="/login" />;
   if (isInterno()) return <Redirect to="/interno" />;
   return <Component />;
 }
 
-function ProtectedInternoRoute({ component: Component }: { component: () => JSX.Element }) {
+function ProtectedInternoRoute({ component: Component }: { component: ComponentType }) {
   if (!isAuthenticated()) return <Redirect to="/login" />;
   if (!isInterno()) return <Redirect to="/dashboard" />;
   return <Component />;
@@ -58,7 +82,9 @@ function App() {
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <ModalProvider>
-        <Router />
+        <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
+          <Router />
+        </Suspense>
         <WhatsAppFloat />
       </ModalProvider>
     </WouterRouter>
