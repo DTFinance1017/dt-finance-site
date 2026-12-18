@@ -1,4 +1,4 @@
-﻿import { useState, FormEvent } from "react";
+import { useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import { LogIn, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { login } from "../utils/auth";
@@ -11,22 +11,24 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    setTimeout(() => {
-      const role = login(user.trim(), pass);
-      if (role === "interno") {
-        navigate("/interno");
-      } else if (role === "cliente") {
-        navigate("/dashboard");
-      } else {
-        setError("Usuário ou senha incorretos.");
-        setLoading(false);
-      }
-    }, 600);
+    const resultado = await login(user.trim(), pass);
+    if (resultado === "interno") {
+      navigate("/interno");
+    } else if (resultado === "cliente") {
+      navigate("/dashboard");
+    } else {
+      setError(
+        resultado === "invalido"
+          ? "Usuário ou senha incorretos."
+          : "Acesso indisponível no momento. Fale com a DT Finance.",
+      );
+      setLoading(false);
+    }
   }
 
   return (
